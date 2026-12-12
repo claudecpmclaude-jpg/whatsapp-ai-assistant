@@ -1,0 +1,14 @@
+services:
+  assistant:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_PATH: /data/assistant.db
+    ports:
+      - "8000:8000"
+    volumes:
+      - bookings:/data
+    restart: unless-stopped
+
+volumes:
+  bookings:

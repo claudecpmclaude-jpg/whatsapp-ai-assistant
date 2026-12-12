@@ -63,13 +63,32 @@ you> 15/12
 bot> Horários livres em 15/12: 1. 08:00 2. 09:00 ...
 ```
 
-With Docker: `docker build -t wa-assistant . && docker run -p 8000:8000 --env-file .env wa-assistant`
+With Docker:
+
+```bash
+cp .env.example .env
+docker compose up --build     # API on http://localhost:8000, bookings kept in a named volume
+```
 
 ## Connect to WhatsApp
 
 1. Create an app in Meta for Developers and add the WhatsApp product.
 2. Put the token and phone number ID in `.env`, set `WHATSAPP_VERIFY_TOKEN` and `WHATSAPP_APP_SECRET`.
 3. Expose the server (for example with a tunnel) and register `https://<your-host>/webhook` as the callback URL.
+
+## Deploy
+
+The app is one container plus a SQLite file, so a small VPS or any host that runs a
+Docker image is enough (Render, Fly.io and Railway all work this way).
+
+1. Build the image from this repository (`docker compose up -d --build` on a VPS).
+2. Set the variables from `.env.example` on the host. `WHATSAPP_VERIFY_TOKEN`,
+   `WHATSAPP_APP_SECRET` and `ADMIN_TOKEN` should be long random strings.
+3. Mount a persistent disk at `/data`, where the bookings database is stored.
+4. Serve it over HTTPS and register `https://<your-host>/webhook` in Meta for Developers.
+
+To use another clinic's answers, replace `data/clinic_faq.md` or point `KNOWLEDGE_PATH` at
+your own file.
 
 ## Tests
 
